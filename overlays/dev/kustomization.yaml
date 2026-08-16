@@ -4,20 +4,20 @@ kind: Kustomization
 namespace: demo-dev
 
 resources:
-  - ../../base
+- ../../base
 
 # CI updates this image tag on every push to main.
 # Format: kustomize edit set image demo-service=ghcr.io/<owner>/demo-service:<sha>
 images:
-  - name: demo-service
-    newName: ghcr.io/AngieLiJing/demo-service
-    newTag: latest
+- name: demo-service
+  newName: ghcr.io/angielijing/demo-service
+  newTag: e00cbac9997317a70f50a8fb42d9b098acecdd7a
 
 patches:
-  - patch: |-
-      - op: replace
-        path: /spec/replicas
-        value: 2
-    target:
-      kind: Rollout
-      name: demo-service
+- patch: |-
+    - op: replace
+      path: /spec/replicas
+      value: 2
+  target:
+    kind: Rollout
+    name: demo-service
