@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: github-demo-service
+  namespace: argo-events
+spec:
+  service:
+    ports:
+      - port: 12000
+        targetPort: 12000
+  github:
+    demo-service-push:
+      repositories:
+        - owner: AngieLiJing
+          names:
+            - demo-service
+      webhook:
+        endpoint: /push
+        port: "12000"
+        method: POST
+      events:
+        - push
+      # Secret with key "token" holding your GitHub PAT (repo scope)
+      apiToken:
+        name: github-access
+        key: token
+      # Secret with key "secret" matching the webhook secret configured on GitHub
+      webhookSecret:
+        name: github-webhook-secret
+        key: secret
+      active: true
+      contentType: json

@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: demo-prod
+
+resources:
+  - ../../base
+
+# Image tag promoted manually from dev after smoke tests pass.
+images:
+  - name: demo-service
+    newName: ghcr.io/AngieLiJing/demo-service
+    newTag: latest
+
+patches:
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+    target:
+      kind: Rollout
+      name: demo-service

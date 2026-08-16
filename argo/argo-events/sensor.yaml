@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: github-push-sensor
+  namespace: argo-events
+spec:
+  dependencies:
+    - name: push-dep
+      eventSourceName: github-demo-service
+      eventName: demo-service-push
+
+  triggers:
+    - template:
+        name: log-push-event
+        argoWorkflow:
+          group: argoproj.io
+          version: v1alpha1
+          resource: workflows
+          operation: create
+          source:
+            resource:
+              apiVersion: argoproj.io/v1alpha1
+              kind: Workflow
+              metadata:
+                generateName: log-push-
+                namespace: argo-events
+              spec:
+                serviceAccountName: operate-workflow-sa
+                entrypoint: log
+                templates:
+                  - name: log
+                    container:
+                      image: alpine:3.20
+                      command: [sh, -c]
+                      args:
+                        - |
+                          echo "=== GitHub push event received ==="
+                          echo "Argo Events pipeline triggered successfully."

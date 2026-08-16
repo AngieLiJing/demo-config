@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/AngieLiJing/demo-config
+    targetRevision: main
+    path: overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo-prod
+  # prod is synced manually — no automated sync
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

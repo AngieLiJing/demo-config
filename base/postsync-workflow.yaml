@@ -1,0 +1,14 @@
+# This Workflow is submitted by ArgoCD as a PostSync hook.
+# It runs the smoke-test WorkflowTemplate after every successful sync.
+# argocd.argoproj.io/hook-delete-policy: HookSucceeded means the Workflow
+# resource is cleaned up after it completes successfully.
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: smoke-test-
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  workflowTemplateRef:
+    name: smoke-test

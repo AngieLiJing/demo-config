@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: smoke-test
+  namespace: demo-dev
+spec:
+  entrypoint: run
+  templates:
+    - name: run
+      steps:
+        - - name: check-health
+            template: curl-endpoint
+            arguments:
+              parameters:
+                - name: path
+                  value: /health
+        - - name: check-users
+            template: curl-endpoint
+            arguments:
+              parameters:
+                - name: path
+                  value: /users
+
+    - name: curl-endpoint
+      inputs:
+        parameters:
+          - name: path
+      script:
+        image: curlimages/curl:8.10.1
+        command: [sh]
+        source: |
+          set -e
+          BASE_URL="http://demo-service.demo-dev.svc.cluster.local:8000"
+          STATUS=$(curl -s -o /tmp/body -w "%{http_code}" "${BASE_URL}{{inputs.parameters.path}}")
+          echo "GET {{inputs.parameters.path}} → HTTP $STATUS"
+          cat /tmp/body
+          echo ""
+          [ "$STATUS" = "200" ] || { echo "FAIL: expected 200, got $STATUS"; exit 1; }
+          echo "PASS"
