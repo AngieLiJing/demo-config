@@ -11,7 +11,7 @@ resources:
 images:
 - name: demo-service
   newName: ghcr.io/angielijing/demo-service
-  newTag: e00cbac9997317a70f50a8fb42d9b098acecdd7a
+  newTag: 0e2370aa7fe4a9b155f4e838484cd1612255df03
 
 patches:
 - patch: |-
